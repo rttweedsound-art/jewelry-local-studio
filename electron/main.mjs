@@ -7,6 +7,7 @@ import {
   deleteCreationsFromDisk,
   deleteFolder,
   detectSystemGpu,
+  exportPackToDir,
   generateWithComfy,
   getCatalogInfo,
   getComfyProcessStatus,
@@ -260,6 +261,26 @@ function registerIpc() {
     if (res.canceled || !res.filePath) return { ok: false, canceled: true };
     await fs.writeFile(res.filePath, Buffer.from(match[2], 'base64'));
     return { ok: true, path: res.filePath };
+  });
+
+  ipcMain.handle('studio:exportPack', async (_event, payload) => {
+    try {
+      const res = await dialog.showOpenDialog(mainWindow, {
+        title: 'Choose Folder to Export Listing Pack',
+        properties: ['openDirectory', 'createDirectory'],
+      });
+      if (res.canceled || res.filePaths.length === 0) return { ok: false, canceled: true };
+      const out = await exportPackToDir({
+        ...(payload || {}),
+        targetDir: res.filePaths[0],
+      });
+      if (out?.ok && out.exportDir) {
+        shell.openPath(out.exportDir).catch(() => {});
+      }
+      return out;
+    } catch (err) {
+      return { ok: false, error: err?.message || 'Failed to export listing pack' };
+    }
   });
 
   ipcMain.handle('studio:openExternal', async (_event, url) => {

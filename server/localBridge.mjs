@@ -845,6 +845,41 @@ export async function deleteFolder(folderId) {
   return { ok: true };
 }
 
+export async function exportPackToDir({ targetDir, packName = 'jewelry-pack', format = 'png', items = [] } = {}) {
+  const ext = format === 'jpg' || format === 'jpeg' ? 'jpg' : 'png';
+  const slug =
+    String(packName || 'jewelry-pack')
+      .toLowerCase()
+      .replace(/[^a-z0-9ก-๙]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48) || 'jewelry-pack';
+
+  const exportDir =
+    targetDir && String(targetDir).trim()
+      ? path.join(path.resolve(String(targetDir).trim()), slug)
+      : path.join(getDataDir(), 'exports', `${slug}-${Date.now()}`);
+
+  await fsp.mkdir(exportDir, { recursive: true });
+  const files = [];
+
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const parsed = parseDataUrl(item?.dataUrl);
+    if (!parsed) continue;
+    const rawBase = String(item?.baseName || `image-${String(i + 1).padStart(2, '0')}`).replace(
+      /\.(png|jpe?g|webp)$/i,
+      ''
+    );
+    const safeBase = safeBasename(rawBase).replace(/\.+/g, '-') || `image-${i + 1}`;
+    const fileName = `${safeBase}.${ext}`;
+    const fullPath = path.join(exportDir, fileName);
+    await fsp.writeFile(fullPath, Buffer.from(parsed.base64, 'base64'));
+    files.push(fullPath);
+  }
+
+  return { ok: true, exportDir, count: files.length, files };
+}
+
 export function getCatalogInfo() {
   return {
     presets: LOCAL_WORKFLOW_PRESETS,

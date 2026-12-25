@@ -32,6 +32,7 @@ contextBridge.exposeInMainWorld('desktopAPI', {
   selectDirectory: (title) => ipcRenderer.invoke('studio:selectDirectory', title),
   selectImageFile: (title) => ipcRenderer.invoke('studio:selectImageFile', title),
   saveImageDialog: (opts) => ipcRenderer.invoke('studio:saveImageDialog', opts),
+  exportPack: (payload) => ipcRenderer.invoke('studio:exportPack', payload),
   openExternal: (url) => ipcRenderer.invoke('studio:openExternal', url),
   onComfyProgress: (cb) => subscribe('studio:comfy-progress', cb),
   onDownloadProgress: (cb) => subscribe('studio:download-progress', cb),

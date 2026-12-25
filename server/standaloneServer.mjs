@@ -8,6 +8,7 @@ import {
   deleteCreationsFromDisk,
   deleteFolder,
   detectSystemGpu,
+  exportPackToDir,
   generateWithComfy,
   getCatalogInfo,
   getComfyProcessStatus,
@@ -181,6 +182,12 @@ export async function handleLocalApiRequest(req, res) {
     if (route === '/local-api/folders/delete' && req.method === 'POST') {
       const body = await readJson(req);
       sendJson(res, await deleteFolder(body.id));
+      return true;
+    }
+
+    if (route === '/local-api/export-pack' && req.method === 'POST') {
+      const body = await readJson(req);
+      sendJson(res, await exportPackToDir(body));
       return true;
     }
 

@@ -195,6 +195,14 @@ export const desktopClient = {
     return { ok: true, browserMode: true };
   },
 
+  async exportPack(payload) {
+    if (api?.exportPack) return api.exportPack(payload);
+    return httpJson('/local-api/export-pack', {
+      method: 'POST',
+      body: JSON.stringify(payload || {}),
+    });
+  },
+
   async openExternal(url) {
     if (api) return api.openExternal(url);
     window.open(url, '_blank', 'noopener,noreferrer');

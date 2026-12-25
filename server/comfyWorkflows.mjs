@@ -818,6 +818,8 @@ export function buildJewelryPrompt({
   customNote = '',
 }) {
   const sceneDescriptions = {
+    'pure-white':
+      'isolated and centered on the pure seamless crisp white e-commerce studio cyclorama sweep from Image 2 (#FFFFFF), balanced diffused softbox lighting, crisp gemstone clarity, and an ultra-subtle natural contact shadow underneath suitable for eBay/Etsy hero listings',
     'studio-white':
       'resting naturally on the clean minimalist warm alabaster matte pedestal from Image 2 in a luxury studio with softbox lighting and gentle contact shadow',
     'bust-stand':

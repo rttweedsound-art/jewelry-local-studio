@@ -6,6 +6,7 @@ import {
   Gem,
   Globe,
   Images,
+  LayoutGrid,
 } from 'lucide-react';
 
 export default function Sidebar({
@@ -27,6 +28,7 @@ export default function Sidebar({
 
   const navItems = [
     { id: 'studio', label: t.nav.studio, icon: Camera },
+    { id: 'listing-pack', label: t.nav.listingPack, icon: LayoutGrid },
     { id: 'gallery', label: t.nav.gallery, icon: Images, count: galleryCount },
     { id: 'collections', label: t.nav.collections, icon: FolderHeart, count: collectionsCount },
     { id: 'engine', label: t.nav.engine, icon: Cpu },

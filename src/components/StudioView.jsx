@@ -119,10 +119,13 @@ export default function StudioView({
 
   const [mode, setMode] = useState('model'); // 'model' | 'scene'
   const [gender, setGender] = useState('female');
+  const [modelPose, setModelPose] = useState('primary'); // 'primary' | 'alt'
   const [placement, setPlacement] = useState('hand');
-  const [sceneId, setSceneId] = useState('studio-white');
+  const [sceneId, setSceneId] = useState('pure-white');
   const [customBaseSrc, setCustomBaseSrc] = useState('');
   const [baseImg, setBaseImg] = useState(null);
+
+  const modelPresetKey = (g, p, pose) => (pose === 'alt' ? `${g}_${p}_alt` : `${g}_${p}`);
 
   const [formatId, setFormatId] = useState('ig-post');
   const [stageTab, setStageTab] = useState('preview');
@@ -192,10 +195,11 @@ export default function StudioView({
       };
     }
     if (mode === 'model') {
-      return MODEL_PRESETS[`${gender}_${placement}`] || MODEL_PRESETS.female_hand;
+      const k = modelPresetKey(gender, placement, modelPose);
+      return MODEL_PRESETS[k] || MODEL_PRESETS[`${gender}_${placement}`] || MODEL_PRESETS.female_hand;
     }
     return SCENE_PRESETS.find((s) => s.id === sceneId) || SCENE_PRESETS[0];
-  }, [customBaseSrc, mode, gender, placement, sceneId]);
+  }, [customBaseSrc, mode, gender, modelPose, placement, sceneId]);
 
   const autoPrompt = useMemo(
     () =>
@@ -286,7 +290,9 @@ export default function StudioView({
       hoopThroughLobe: sample.recommendedHoopThroughLobe,
       wrapCutoff: sample.recommendedPlacement === 'hand' ? 0.92 : 0.98,
     }));
-    const nextPreset = MODEL_PRESETS[`${gender}_${sample.recommendedPlacement}`];
+    const nextPreset =
+      MODEL_PRESETS[modelPresetKey(gender, sample.recommendedPlacement, modelPose)] ||
+      MODEL_PRESETS[`${gender}_${sample.recommendedPlacement}`];
     if (nextPreset) resetTransformToPreset(nextPreset);
     setStageTab('preview');
   };
@@ -320,7 +326,8 @@ export default function StudioView({
     setCustomBaseSrc('');
     const p =
       nextMode === 'model'
-        ? MODEL_PRESETS[`${gender}_${placement}`]
+        ? MODEL_PRESETS[modelPresetKey(gender, placement, modelPose)] ||
+          MODEL_PRESETS[`${gender}_${placement}`]
         : SCENE_PRESETS.find((s) => s.id === sceneId) || SCENE_PRESETS[0];
     resetTransformToPreset(p);
     setStageTab('preview');
@@ -329,13 +336,28 @@ export default function StudioView({
   const handleGenderSwitch = (nextGender) => {
     setGender(nextGender);
     setCustomBaseSrc('');
-    resetTransformToPreset(MODEL_PRESETS[`${nextGender}_${placement}`]);
+    const p =
+      MODEL_PRESETS[modelPresetKey(nextGender, placement, modelPose)] ||
+      MODEL_PRESETS[`${nextGender}_${placement}`];
+    resetTransformToPreset(p);
+  };
+
+  const handlePoseSwitch = (nextPose) => {
+    setModelPose(nextPose);
+    setCustomBaseSrc('');
+    const p =
+      MODEL_PRESETS[modelPresetKey(gender, placement, nextPose)] ||
+      MODEL_PRESETS[`${gender}_${placement}`];
+    resetTransformToPreset(p);
   };
 
   const handlePlacementSwitch = (nextPlacement) => {
     setPlacement(nextPlacement);
     setCustomBaseSrc('');
-    resetTransformToPreset(MODEL_PRESETS[`${gender}_${nextPlacement}`]);
+    const p =
+      MODEL_PRESETS[modelPresetKey(gender, nextPlacement, modelPose)] ||
+      MODEL_PRESETS[`${gender}_${nextPlacement}`];
+    resetTransformToPreset(p);
   };
 
   const handleSceneSwitch = (nextSceneId) => {
@@ -565,9 +587,27 @@ export default function StudioView({
                   {t.studio.genderMale}
                 </button>
               </div>
+              <div className="segmented">
+                <button
+                  type="button"
+                  className={`seg-btn ${modelPose === 'primary' ? 'active' : ''}`}
+                  onClick={() => handlePoseSwitch('primary')}
+                >
+                  {t.studio.pose1}
+                </button>
+                <button
+                  type="button"
+                  className={`seg-btn ${modelPose === 'alt' ? 'active' : ''}`}
+                  onClick={() => handlePoseSwitch('alt')}
+                >
+                  {t.studio.pose2}
+                </button>
+              </div>
               <div className="thumb-grid">
                 {PLACEMENT_IDS.map((pid) => {
-                  const preset = MODEL_PRESETS[`${gender}_${pid}`];
+                  const preset =
+                    MODEL_PRESETS[modelPresetKey(gender, pid, modelPose)] ||
+                    MODEL_PRESETS[`${gender}_${pid}`];
                   const isActive = !customBaseSrc && placement === pid;
                   return (
                     <button
@@ -641,7 +681,7 @@ export default function StudioView({
                 onClick={() => setFormatId(fmt.id)}
                 title={`${fmt.width}×${fmt.height}`}
               >
-                {fmt.ratio}
+                {fmt.id === 'hires-catalog' ? '2K' : fmt.ratio}
               </button>
             ))}
           </div>

@@ -3,6 +3,7 @@ import { desktopClient } from './bridge/desktopClient.js';
 import { TRANSLATIONS } from './i18n/translations.js';
 import Sidebar from './components/Sidebar.jsx';
 import StudioView from './components/StudioView.jsx';
+import ListingPackView from './components/ListingPackView.jsx';
 import GalleryView from './components/GalleryView.jsx';
 import CollectionsView from './components/CollectionsView.jsx';
 import LocalEngineView from './components/LocalEngineView.jsx';
@@ -227,19 +228,22 @@ export default function App() {
   };
 
   const handleGenerateOffline = async (payload) => {
-    setIsGenerating(true);
-    setProgressLabel('');
+    const { silent, ...rest } = payload || {};
+    if (!silent) {
+      setIsGenerating(true);
+      setProgressLabel('');
+    }
     try {
-      const res = await desktopClient.saveCreation(payload);
+      const res = await desktopClient.saveCreation(rest);
       if (!res?.ok) throw new Error(res?.error || 'Save failed');
       setCreations((prev) => [res.item, ...prev]);
-      notify(t.toasts.savedDisk, 'success');
+      if (!silent) notify(t.toasts.savedDisk, 'success');
       return res.item;
     } catch (err) {
       notify(`${t.toasts.errorPrefix} ${err.message}`, 'error');
       return null;
     } finally {
-      setIsGenerating(false);
+      if (!silent) setIsGenerating(false);
     }
   };
 
@@ -257,12 +261,23 @@ export default function App() {
     formatLabel,
     width,
     height,
+    folderId,
+    seedOverride,
+    silent,
     applyWatermark,
     makeThumb,
   }) => {
-    setIsGenerating(true);
-    setProgressLabel(t.studio.comfyStages.uploading);
+    if (!silent) {
+      setIsGenerating(true);
+      setProgressLabel(t.studio.comfyStages.uploading);
+    }
     try {
+      const seedToUse =
+        typeof seedOverride === 'number' && Number.isFinite(seedOverride) && seedOverride >= 0
+          ? seedOverride
+          : Number.isFinite(Number(settings.comfySeed))
+            ? Number(settings.comfySeed)
+            : -1;
       const res = await desktopClient.generateComfy({
         comfyUrl: settings.comfyUrl,
         preset: settings.comfyPreset,
@@ -273,7 +288,7 @@ export default function App() {
         aspectRatio,
         steps: Number(settings.comfySteps) || undefined,
         cfg: Number(settings.comfyCfg) || undefined,
-        seed: Number.isFinite(Number(settings.comfySeed)) ? Number(settings.comfySeed) : -1,
+        seed: seedToUse,
         unetName: settings.comfyUnet || undefined,
         clipName: settings.comfyClip || undefined,
         vaeName: settings.comfyVae || undefined,
@@ -297,19 +312,22 @@ export default function App() {
         ratio: aspectRatio,
         width,
         height,
+        folderId: folderId || '',
         engineLabel: res.modelLabel || 'ComfyUI Local GPU',
         seedUsed: res.seedUsed,
       });
       if (!saved?.ok) throw new Error(saved?.error || 'Failed to save to disk');
       setCreations((prev) => [saved.item, ...prev]);
-      notify(t.toasts.savedDisk, 'success');
+      if (!silent) notify(t.toasts.savedDisk, 'success');
       return saved.item;
     } catch (err) {
       notify(`${t.toasts.errorPrefix} ${err.message}`, 'error');
       return null;
     } finally {
-      setIsGenerating(false);
-      setProgressLabel('');
+      if (!silent) {
+        setIsGenerating(false);
+        setProgressLabel('');
+      }
     }
   };
 
@@ -343,6 +361,24 @@ export default function App() {
     const res = await desktopClient.saveFolder(folder);
     if (res?.ok && res.folder) {
       setFolders((prev) => [...prev, res.folder]);
+      return res.folder;
+    }
+    return null;
+  };
+
+  const handleExportPack = async ({ packName, format = 'png', items = [] }) => {
+    try {
+      const res = await desktopClient.exportPack({ packName, format, items });
+      if (res?.canceled) return res;
+      if (res?.ok) {
+        notify(`${t.pack.exportFolderToast} ${res.exportDir} (${res.count})`, 'success');
+      } else {
+        notify(`${t.toasts.errorPrefix} ${res?.error || 'Export failed'}`, 'error');
+      }
+      return res;
+    } catch (err) {
+      notify(`${t.toasts.errorPrefix} ${err.message}`, 'error');
+      return { ok: false, error: err.message };
     }
   };
 
@@ -436,6 +472,27 @@ export default function App() {
             onGenerateComfy={handleGenerateComfy}
             onAssignFolder={(id, folderId) => handleUpdateCreation(id, { folderId })}
             onExportImage={handleExportImage}
+            onNotify={notify}
+            t={t}
+          />
+        )}
+
+        {activeTab === 'listing-pack' && (
+          <ListingPackView
+            settings={settings}
+            comfyStatus={comfyStatus}
+            folders={folders}
+            onSaveSettings={handleSaveSettings}
+            onGoToEngine={() => setActiveTab('engine')}
+            onGenerateOffline={handleGenerateOffline}
+            onGenerateComfy={handleGenerateComfy}
+            onCreateFolder={handleCreateFolder}
+            onExportImage={handleExportImage}
+            onExportPack={handleExportPack}
+            onOpenGalleryFiltered={(fid) => {
+              setGalleryFolderFilter(fid);
+              setActiveTab('gallery');
+            }}
             onNotify={notify}
             t={t}
           />
