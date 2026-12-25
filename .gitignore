@@ -1,0 +1,7 @@
+node_modules/
+dist/
+release/
+.local-studio-data/
+.DS_Store
+*.log
+npm-debug.log*

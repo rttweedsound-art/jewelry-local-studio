@@ -1,0 +1,53 @@
+{
+  "name": "jewelry-local-studio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "100% Local PC Desktop Jewelry Photography Studio powered by ComfyUI GPU & Offline Studio Pro (Zero API Keys)",
+  "type": "module",
+  "main": "electron/main.mjs",
+  "scripts": {
+    "dev": "vite --port 5175",
+    "build": "vite build",
+    "desktop": "node scripts/launch-desktop.mjs",
+    "local-web": "node server/standaloneServer.mjs",
+    "download-models": "node scripts/download-models.mjs",
+    "build:win": "vite build && electron-builder --win",
+    "build:mac": "vite build && electron-builder --mac"
+  },
+  "dependencies": {
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^35.2.0",
+    "electron-builder": "^26.0.12",
+    "vite": "^8.4.5"
+  },
+  "build": {
+    "appId": "com.personal.jewelry-local-studio",
+    "productName": "Jewelry Local Studio",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "server/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.graphics-design"
+    }
+  }
+}
