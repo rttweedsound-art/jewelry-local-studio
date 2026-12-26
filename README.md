@@ -51,3 +51,15 @@ npm run build:mac   # macOS .dmg
 ```
 
 All generated photos, thumbnails, collections, and settings are stored locally inside `~/JewelryLocalStudio/`.
+
+---
+
+## Bundled Gemini / Antigravity Skill (`jewelry-photo-studio`)
+
+ในโปรเจกต์นี้มี Skill สำเร็จรูปสำหรับสั่ง Gemini / Antigravity สร้างภาพเครื่องประดับและชุดภาพ eBay/Etsy (3 สินค้า + 2 สวมใส่บนนางแบบ/นายแบบ) อยู่ที่:
+
+- [`.agents/skills/jewelry-photo-studio/SKILL.md`](.agents/skills/jewelry-photo-studio/SKILL.md) — ขั้นตอนหลัก (Identity Lock → 4 โหมด → QA Checklist)
+- [`references/prompt-recipes.md`](.agents/skills/jewelry-photo-studio/references/prompt-recipes.md) — เทมเพลต Prompt แยกตามประเภท (`ring` / `earring` / `necklace` / `bracelet`)
+- [`references/quality-checklist.md`](.agents/skills/jewelry-photo-studio/references/quality-checklist.md) — เกณฑ์ตรวจภาพ 6 ข้อและคำสั่งแก้เมื่อภาพผิดเพี้ยน
+- [`references/gemini-gem-instructions.md`](.agents/skills/jewelry-photo-studio/references/gemini-gem-instructions.md) — คำสั่งพร้อมคัดลอกไปวางสร้าง **Gemini Gem** บน [gemini.google.com](https://gemini.google.com)
+
